@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dorian — Systems Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080b0f;
+    --bg2: #0d1117;
+    --border: rgba(255,255,255,0.07);
+    --border-bright: rgba(255,255,255,0.14);
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --accent: #00ff88;
+    --accent2: #0ea5e9;
+    --danger: #ff4d6d;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* grid lines background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* scanline overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 4rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 2.5rem;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .name {
+    font-family: var(--mono);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .name span {
+    color: var(--accent);
+  }
+
+  .tagline {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    margin-bottom: 2rem;
+  }
+
+  .bio {
+    font-size: 15px;
+    color: #94a3b8;
+    max-width: 560px;
+    line-height: 1.8;
+  }
+
+  /* ── NAV PILLS ── */
+  .nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+
+  .nav a {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 5px 14px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .nav a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: rgba(0,255,136,0.05);
+  }
+
+  /* ── SECTION ── */
+  section {
+    padding: 3.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.8rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── STACK GRID ── */
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .stack-item {
+    background: var(--bg);
+    padding: 1.2rem 1.4rem;
+    transition: background 0.15s;
+  }
+
+  .stack-item:hover {
+    background: var(--bg2);
+  }
+
+  .stack-category {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .stack-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .stack-name .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 2px 6px;
+    background: rgba(0,255,136,0.08);
+    color: var(--accent);
+    border-radius: 2px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* ── SERVICES ── */
+  .services {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .service-card {
+    background: var(--bg);
+    padding: 1.8rem;
+    transition: background 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 2px;
+    height: 0;
+    background: var(--accent);
+    transition: height 0.3s ease;
+  }
+
+  .service-card:hover::before { height: 100%; }
+  .service-card:hover { background: var(--bg2); }
+
+  .service-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .service-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .service-desc {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.6;
+  }
+
+  /* ── TERMINAL BLOCK ── */
+  .terminal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 0;
+  }
+
+  .terminal-bar {
+    background: rgba(255,255,255,0.04);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; }
+  .dot.y { background: #febc2e; }
+  .dot.g { background: #28c840; }
+
+  .terminal-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: 6px;
+  }
+
+  .terminal-body {
+    padding: 1.4rem 1.6rem;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 2;
+  }
+
+  .t-prompt { color: var(--accent); }
+  .t-cmd { color: #e2e8f0; }
+  .t-comment { color: var(--muted); }
+  .t-val { color: var(--accent2); }
+  .t-str { color: #f472b6; }
+  .t-cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: var(--accent);
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* ── CONTACT ── */
+  .contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 0.5rem;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+  }
+
+  .contact-link:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: rgba(0,255,136,0.04);
+  }
+
+  .contact-link svg {
+    width: 14px; height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2rem 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-copy {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .footer-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.06em;
+  }
+
+  .footer-badge span {
+    color: var(--accent);
+  }
+
+  /* ── ANIMATIONS ── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in:nth-child(1) { animation-delay: 0.05s; }
+  .fade-in:nth-child(2) { animation-delay: 0.15s; }
+  .fade-in:nth-child(3) { animation-delay: 0.25s; }
+  .fade-in:nth-child(4) { animation-delay: 0.35s; }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 0 1.2rem; }
+    .name { font-size: 1.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="status-bar fade-in">
+      <div class="status-dot"></div>
+      AVAILABLE FOR CONTRACT WORK &nbsp;·&nbsp; OPEN SOURCE CONTRIBUTOR
+    </div>
+
+    <h1 class="name fade-in">
+      Dorian<span>.</span>
+    </h1>
+
+    <p class="tagline fade-in">
+      // systems_developer · python · async · automation · quant
+    </p>
+
+    <p class="bio fade-in">
+      Backend developer specializing in Python automation, async systems,
+      and algorithmic trading infrastructure. I build things that run in
+      the background and just work — data pipelines, execution bots,
+      API integrations, and distributed systems.
+    </p>
+
+    <nav class="nav fade-in">
+      <a href="#stack">Stack</a>
+      <a href="#services">Services</a>
+      <a href="#approach">Approach</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <!-- STACK -->
+  <section id="stack">
+    <div class="section-label">Core Stack</div>
+    <div class="stack-grid">
+      <div class="stack-item">
+        <div class="stack-category">Language</div>
+        <div class="stack-name">Python <span class="tag">primary</span></div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-category">Concurrency</div>
+        <div class="stack-name">asyncio / aiohttp</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-category">Data</div>
+        <div class="stack-name">Pandas / NumPy</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-category">Exchange APIs</div>
+        <div class="stack-name">Kraken / CCXT</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-category">Messaging</div>
+        <div class="stack-name">Telegram Bot API</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-category">Backend</div>
+        <div class="stack-name">FastAPI / Flask</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-category">Database</div>
+        <div class="stack-name">PostgreSQL / Redis</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-category">Infra</div>
+        <div class="stack-name">Docker / Linux</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-category">Version Control</div>
+        <div class="stack-name">Git / GitHub</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="section-label">What I Build</div>
+    <div class="services">
+      <div class="service-card">
+        <div class="service-num">01</div>
+        <div class="service-title">Algorithmic Trading Systems</div>
+        <div class="service-desc">Multi-strategy execution bots with signal generation, risk management layers, and live/paper trading modes across spot and futures markets.</div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">02</div>
+        <div class="service-title">Automation & Data Pipelines</div>
+        <div class="service-desc">Async Python pipelines that ingest, transform, and route data between APIs, databases, and messaging systems without human intervention.</div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">03</div>
+        <div class="service-title">Bot Development</div>
+        <div class="service-desc">Telegram bots, notification systems, and signal services. From simple alert bots to full subscription platforms with product key licensing.</div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">04</div>
+        <div class="service-title">Open Source Contributions</div>
+        <div class="service-desc">Bug fixes, feature implementations, and async system improvements across Python, Go, and TypeScript codebases via bounty platforms.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPROACH / TERMINAL -->
+  <section id="approach">
+    <div class="section-label">Approach</div>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="dot r"></div>
+        <div class="dot y"></div>
+        <div class="dot g"></div>
+        <span class="terminal-title">philosophy.py</span>
+      </div>
+      <div class="terminal-body">
+        <div><span class="t-comment"># how I think about systems</span></div>
+        <div>&nbsp;</div>
+        <div><span class="t-prompt">$</span> <span class="t-cmd">principles = {</span></div>
+        <div>&nbsp;&nbsp;<span class="t-str">"read_before_write"</span>: <span class="t-val">True</span>,</div>
+        <div>&nbsp;&nbsp;<span class="t-str">"understand_the_chain"</span>: <span class="t-val">True</span>,</div>
+        <div>&nbsp;&nbsp;<span class="t-str">"broken_links_destroy_not_degrade"</span>: <span class="t-val">True</span>,</div>
+        <div>&nbsp;&nbsp;<span class="t-str">"test_before_merge"</span>: <span class="t-val">True</span>,</div>
+        <div>&nbsp;&nbsp;<span class="t-str">"ship_working_code"</span>: <span class="t-val">True</span>,</div>
+        <div>}</div>
+        <div>&nbsp;</div>
+        <div><span class="t-comment"># causal systems require full context</span></div>
+        <div><span class="t-prompt">$</span> <span class="t-cmd">assert all(principles.values())</span></div>
+        <div>&nbsp;</div>
+        <div><span class="t-prompt">$</span> <span class="t-cursor"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-label">Contact</div>
+    <p style="color:#64748b; font-size:14px; margin-bottom:1.4rem;">
+      Available for bounty work, contract development, and technical integrations.
+    </p>
+    <div class="contact-row">
+      <a href="https://github.com/dreezy16" class="contact-link" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        GitHub
+      </a>
+      <a href="mailto:nightmilex@proton.me" class="contact-link">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Email
+      </a>
+      <a href="https://algora.io" class="contact-link" target="_blank">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Algora Profile
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-copy">© 2026 Dorian. All rights reserved.</div>
+    <div class="footer-badge">
+      <span>■</span> Systems running nominally
+    </div>
+  </footer>
+
+</div>
+
+</body>
+</html>
